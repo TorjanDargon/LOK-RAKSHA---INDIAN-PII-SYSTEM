@@ -1,4 +1,4 @@
-# 🛡️ PII Shield — Document Privacy Protector
+# 🛡️ LOK RAKSHA — Document Privacy Protector
 
 A full-stack web application that detects and redacts Personally Identifiable Information (PII)
 from documents (PDF, images, DOCX, TXT), generates a privacy report, and auto-deletes all files
