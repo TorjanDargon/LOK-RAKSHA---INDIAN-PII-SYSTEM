@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LOK RAKSHA </title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ── BACKGROUND GRID ─────────────────────────────────────────────────── -->
+<div class="bg-grid"></div>
+<div class="bg-glow glow-1"></div>
+<div class="bg-glow glow-2"></div>
+
+<!-- ── HEADER ─────────────────────────────────────────────────────────── -->
+<header>
+  <div class="logo">
+    <span class="logo-icon">🛡️</span>
+    <div>
+      <span class="logo-text">LOK <span class="accent">RAKSHA</span></span>
+      <span class="logo-sub">INDIAN PII SYSTEM</span>
+    </div>
+  </div>
+  <div class="header-badges">
+    <span class="badge badge-secure">🔒 Zero Storage</span>
+    <span class="badge badge-india">🇮🇳 India Compliant</span>
+    <span class="badge badge-dpdp">DPDP Act 2023</span>
+  </div>
+</header>
+
+<!-- ── MAIN ───────────────────────────────────────────────────────────── -->
+<main>
+
+  <!-- Step indicators -->
+  <div class="steps-bar">
+    <div class="step active" id="step-1">
+      <span class="step-num">01</span>
+      <span class="step-label">Upload</span>
+    </div>
+    <div class="step-connector"></div>
+    <div class="step" id="step-2">
+      <span class="step-num">02</span>
+      <span class="step-label">Analyze</span>
+    </div>
+    <div class="step-connector"></div>
+    <div class="step" id="step-3">
+      <span class="step-num">03</span>
+      <span class="step-label">Review</span>
+    </div>
+    <div class="step-connector"></div>
+    <div class="step" id="step-4">
+      <span class="step-num">04</span>
+      <span class="step-label">Download</span>
+    </div>
+  </div>
+
+  <!-- ── TWO-COLUMN LAYOUT ─────────────────────────────────────────────── -->
+  <div class="layout">
+
+    <!-- LEFT: Main workspace -->
+    <div class="workspace">
+
+      <!-- Upload panel -->
+      <div class="panel" id="panel-upload">
+        <div class="panel-header">
+          <span class="panel-title">Upload Document</span>
+          <span class="panel-hint">PDF · PNG · JPG · DOCX · TXT</span>
+        </div>
+
+        <div class="drop-zone" id="drop-zone">
+          <input type="file" id="file-input" accept=".pdf,.png,.jpg,.jpeg,.docx,.txt" hidden/>
+          <div class="drop-icon">📄</div>
+          <p class="drop-text">Drag & drop your document here</p>
+          <p class="drop-sub">or</p>
+          <button class="btn btn-outline" onclick="document.getElementById('file-input').click()">
+            Browse Files
+          </button>
+          <div class="drop-file-info" id="file-info" style="display:none">
+            <span class="file-icon">📋</span>
+            <span id="file-name"></span>
+            <button class="btn-remove" onclick="removeFile()">✕</button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary full-width" id="btn-analyze" disabled onclick="analyzeDocument()">
+          <span class="btn-icon">🔍</span>
+          Analyze & Redact PII
+        </button>
+      </div>
+
+      <!-- Loading overlay -->
+      <div class="loading-overlay" id="loading" style="display:none">
+        <div class="loader-ring"></div>
+        <p class="loading-text" id="loading-text">Scanning for PII...</p>
+        <p class="loading-sub">Your document never leaves the secure session</p>
+      </div>
+
+      <!-- Results panel -->
+      <div class="panel" id="panel-results" style="display:none">
+        <div class="panel-header">
+          <span class="panel-title">Redaction Results</span>
+          <span id="risk-badge" class="risk-badge"></span>
+        </div>
+
+        <!-- Summary message -->
+        <div class="summary-msg" id="summary-msg"></div>
+
+        <!-- Stats row -->
+        <div class="stats-row" id="stats-row"></div>
+
+        <!-- PII breakdown -->
+        <div class="findings-list" id="findings-list"></div>
+
+        <!-- Download buttons -->
+        <div class="download-row">
+          <button class="btn btn-success" id="btn-dl-doc" onclick="downloadFile('redacted')">
+            📥 Download Redacted Document
+          </button>
+          <button class="btn btn-accent" id="btn-dl-report" onclick="downloadFile('report')">
+            📊 Download Privacy Report
+          </button>
+        </div>
+
+        <div class="session-clear">
+          <button class="btn btn-ghost" onclick="clearSession()">
+            🗑️ Clear Session & Delete All Files
+          </button>
+        </div>
+      </div>
+
+      <!-- Report visual -->
+      <div class="panel report-panel" id="panel-report" style="display:none">
+        <div class="panel-header">
+          <span class="panel-title">Privacy Protection Report</span>
+        </div>
+        <div id="report-visual"></div>
+      </div>
+
+    </div><!-- /workspace -->
+
+    <!-- RIGHT: AI Assistant -->
+    <div class="assistant-panel">
+      <div class="assistant-header">
+        <div class="assistant-avatar">🤖</div>
+        <div>
+          <div class="assistant-name">Aria</div>
+          <div class="assistant-status">
+            <span class="status-dot"></span> Privacy Assistant
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chat-messages">
+        <!-- Messages injected by JS -->
+      </div>
+
+      <div class="chat-input-row">
+        <input
+          type="text"
+          id="chat-input"
+          class="chat-input"
+          placeholder="Ask about PII protection..."
+          onkeydown="if(event.key==='Enter') sendChat()"
+        />
+        <button class="btn-send" onclick="sendChat()">➤</button>
+      </div>
+
+      <div class="quick-prompts">
+        <button class="quick-btn" onclick="quickAsk('What is Aadhaar detection?')">Aadhaar</button>
+        <button class="quick-btn" onclick="quickAsk('How does PAN detection work?')">PAN Card</button>
+        <button class="quick-btn" onclick="quickAsk('Is my data safe?')">Security</button>
+        <button class="quick-btn" onclick="quickAsk('What will the report show?')">Report</button>
+      </div>
+    </div><!-- /assistant -->
+
+  </div><!-- /layout -->
+
+</main>
+
+<!-- ── TOAST ───────────────────────────────────────────────────────────── -->
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
